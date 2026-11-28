@@ -2,10 +2,20 @@
   "info": {
     "_postman_id": "29ec3bfd-5db6-44db-943b-f589da9016a1",
     "name": "Helios API",
-    "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
+    "description": "Coleção oficial da API REST do sistema Helios (Plataforma de Gestão e Assistente Técnico em Energia Solar).\n\n### Como usar:\n1. Selecione o ambiente **Helios - Local** (`base_url = http://localhost:8050`).\n2. Execute uma das requisições de Login (**Login Admin**, **Login Gerente** ou **Login Operador**) — o token JWT será salvo automaticamente na variável `{{token}}`.\n3. Todas as rotas protegidas herdam o Bearer Token da coleção automaticamente.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "58766373",
     "_collection_link": "https://go.postman.co/collection/58766373-29ec3bfd-5db6-44db-943b-f589da9016a1?source=collection_link"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
   },
   "item": [
     {
@@ -19,17 +29,34 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// Converte a resposta recebida em JSON\r\nvar response = pm.response.json();\r\n\r\n// Captura o token (funciona se vier em response.data.token ou response.token)\r\nvar token = (response.data && response.data.token) || response.token;\r\n\r\nif (token) {\r\n    pm.environment.set(\"token\", token);\r\n    console.log(\"✅ Token JWT capturado com sucesso e salvo no ambiente!\");\r\n} else {\r\n    console.log(\"❌ Token não encontrado na resposta.\");\r\n}\r\n\r\n// Validação automática do código de status\r\npm.test(\"Status code é 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});"
+                  "const response = pm.response.json();",
+                  "const userData = response.data || response;",
+                  "const token = userData.token;",
+                  "",
+                  "if (token) {",
+                  "    pm.environment.set(\"token\", token);",
+                  "}",
+                  "if (userData.id) {",
+                  "    pm.environment.set(\"usuario_id\", String(userData.id));",
+                  "}",
+                  "",
+                  "pm.test(\"Login Admin realizado com sucesso (200 OK)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(token).to.be.a(\"string\").and.not.be.empty;",
+                  "});"
                 ]
               }
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"email\": \"admin@helios.com\",\r\n  \"senha\": \"admin123\" \r\n}",
+              "raw": "{\n  \"email\": \"admin@helios.com\",\n  \"senha\": \"admin123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -48,6 +75,378 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Login Gerente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "const userData = response.data || response;",
+                  "const token = userData.token;",
+                  "",
+                  "if (token) {",
+                  "    pm.environment.set(\"token\", token);",
+                  "}",
+                  "if (userData.id) {",
+                  "    pm.environment.set(\"usuario_id\", String(userData.id));",
+                  "}",
+                  "",
+                  "pm.test(\"Login Gerente realizado com sucesso (200 OK)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(token).to.be.a(\"string\").and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"gerente@helios.com\",\n  \"senha\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/usuarios/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login Operador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "const userData = response.data || response;",
+                  "const token = userData.token;",
+                  "",
+                  "if (token) {",
+                  "    pm.environment.set(\"token\", token);",
+                  "}",
+                  "if (userData.id) {",
+                  "    pm.environment.set(\"usuario_id\", String(userData.id));",
+                  "}",
+                  "",
+                  "pm.test(\"Login Operador realizado com sucesso (200 OK)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(token).to.be.a(\"string\").and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"operador@helios.com\",\n  \"senha\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/usuarios/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Auto-registro Público (Código de Convite)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "const userData = response.data || response;",
+                  "",
+                  "if (userData && userData.token) {",
+                  "    pm.environment.set(\"token\", userData.token);",
+                  "}",
+                  "if (userData && userData.id) {",
+                  "    pm.environment.set(\"usuario_id\", String(userData.id));",
+                  "}",
+                  "",
+                  "pm.test(\"Usuário criado com auto-login JWT (201 Created)\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    pm.expect(userData.token).to.be.a(\"string\").and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Carlos Operador\",\n  \"email\": \"carlos.operador@empresa.com\",\n  \"senha\": \"123456\",\n  \"codigo_acesso\": \"EMP888\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cadastrar Colaborador (Onboarding Direto - Gerente)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Colaborador cadastrado na equipe do gerente (201 Created)\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Técnica Solar\",\n  \"email\": \"ana.tecnica@empresa.com\",\n  \"telefone\": \"(62) 99888-7766\",\n  \"cargo_funcao\": \"Técnica em Sistemas Fotovoltaicos\",\n  \"senha\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Usuários",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar Usuário por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Histórico de Interações do Usuário",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/historico?limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "historico"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar Perfil / Cargo",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{usuario_id}},\n  \"nome\": \"Usuário Atualizado\",\n  \"email\": \"usuario@helios.com\",\n  \"telefone\": \"(62) 99999-0000\",\n  \"cargo_funcao\": \"Engenheiro Solar Sênior\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Alterar Cargo como Operador (Teste Governança 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Operador bloqueado ao tentar alterar próprio cargo (403 Forbidden)\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{usuario_id}},\n  \"cargo_funcao\": \"Diretor Geral Não Autorizado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Alterar Senha",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"senha_atual\": \"123456\",\n  \"nova_senha\": \"novaSenha123\",\n  \"confirmar_senha\": \"novaSenha123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/usuarios/alterar-senha",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "alterar-senha"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir Usuário",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -55,13 +454,43 @@
       "name": "Empresas",
       "item": [
         {
-          "name": "Cadastrar Empresa (Admin)",
+          "name": "Listar Empresas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/empresas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "empresas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cadastrar Empresa Completa (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Empresa cadastrada pelo Admin (201 Created)\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"nome_comercial\": \"Empresa Via Postman\",\r\n  \"codigo_acesso\": \"EMP888\",\r\n  \"cnpj\": \"12345678000195\"\r\n}",
+              "raw": "{\n  \"nome_comercial\": \"SolarTech Energia\",\n  \"razao_social\": \"SolarTech Distribuidora Fotovoltaica LTDA\",\n  \"cnpj\": \"12.345.678/0001-95\",\n  \"telefone\": \"(62) 3321-4500\",\n  \"email_contato\": \"contato@solartech.com.br\",\n  \"cidade\": \"Goiânia\",\n  \"uf\": \"GO\",\n  \"codigo_acesso\": \"SOLAR-TECH-2026\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -81,7 +510,20 @@
           "response": []
         },
         {
-          "name": "Cadastrar Empresa (Sem Token)",
+          "name": "Cadastrar Empresa (Sem Token - Teste 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Requisição sem token bloqueada (401 Unauthorized)\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "noauth"
@@ -90,7 +532,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"nome_comercial\": \"Tentativa Invasora\"\r\n}",
+              "raw": "{\n  \"nome_comercial\": \"Tentativa Sem Autenticacao\",\n  \"cnpj\": \"98.765.432/0001-10\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -113,21 +555,228 @@
     },
     {
       "name": "Chat",
-      "item": []
+      "item": [
+        {
+          "name": "Enviar Pergunta à Helios IA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.conversa_id) {",
+                  "    pm.environment.set(\"conversa_id\", String(response.conversa_id));",
+                  "}",
+                  "",
+                  "pm.test(\"Resposta da IA recebida (200 OK)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pergunta\": \"Quais são os principais cuidados de manutenção preventiva em inversores string?\",\n  \"conversa_id\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/chat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "chat"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     },
     {
       "name": "Conversas",
-      "item": []
+      "item": [
+        {
+          "name": "Listar Conversas do Usuário",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/conversas?usuario_id={{usuario_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "conversas"
+              ],
+              "query": [
+                {
+                  "key": "usuario_id",
+                  "value": "{{usuario_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar Conversas por Termo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/conversas?usuario_id={{usuario_id}}&q=inversores",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "conversas"
+              ],
+              "query": [
+                {
+                  "key": "usuario_id",
+                  "value": "{{usuario_id}}"
+                },
+                {
+                  "key": "q",
+                  "value": "inversores"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Mensagens da Conversa",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/conversas/{{conversa_id}}/mensagens",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "conversas",
+                "{{conversa_id}}",
+                "mensagens"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir Conversa",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/conversas/{{conversa_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "conversas",
+                "{{conversa_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Historico",
+      "item": [
+        {
+          "name": "Listar Histórico Geral",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/historico",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "historico"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar Interação no Histórico",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": {{usuario_id}},\n  \"pergunta_tecnica\": \"Qual a norma ABNT para aterramento em sistemas fotovoltaicos?\",\n  \"resposta_ia\": \"A NBR 16690 e a NBR 5410 estabelecem os requisitos de proteção e aterramento.\",\n  \"normas_relacionadas\": \"ABNT NBR 16690, ABNT NBR 5410\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/historico",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "historico"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar Registro de Histórico por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/historico/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "historico",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir Registro de Histórico",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/historico/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "historico",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
-  ],
-  "auth": {
-    "type": "bearer",
-    "bearer": [
-      {
-        "key": "token",
-        "value": "{{token}}",
-        "type": "string"
-      }
-    ]
-  }
+  ]
 }
