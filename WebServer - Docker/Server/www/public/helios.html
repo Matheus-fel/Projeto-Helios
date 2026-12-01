@@ -256,6 +256,19 @@ body {
 .btn-export-pdf:disabled{opacity:.65;cursor:wait;transform:none}
 .page { display: none; flex: 1; overflow: hidden; flex-direction: column; }
 .page.active { display: flex; }
+.dashboard-panel {
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.dashboard-frame {
+  display: block;
+  width: 100%;
+  height: clamp(560px, 75vh, 960px);
+  border: 0;
+}
+
 .conv-list {
   display: flex; flex-direction: column; padding: 0 .75rem .5rem; gap: 2px;
   flex: 1; min-height: 0; overflow-y: auto;
@@ -769,6 +782,15 @@ input[type="password"]::-ms-clear {
             <div class="stat-val green" id="stat-usuarios">—</div>
             <div class="stat-foot"><span class="stat-delta">Registrados</span><a onclick="verificar('nav-admin-usuarios','nav-gerente-equipe')">Verificar</a></div>
           </div>
+        </div>
+        <div class="dashboard-panel">
+          <iframe
+            class="dashboard-frame"
+            title="Dashboard Bagagem - monitoramento da usina"
+            src="https://sede.engesp.com:3000/public-dashboards/d2fd0eccb4d74d1bac7536d9e8591acd?theme=dark"
+            referrerpolicy="no-referrer"
+            allowfullscreen>
+          </iframe>
         </div>
       </div>
     </div>
@@ -2418,8 +2440,11 @@ async function loadDashStats() {
   for (const [id, path] of endpoints) {
     try {
       const r = await apiFetch(path);
+      if (!r.ok) throw new Error('Não foi possível carregar os indicadores.');
       const d = await r.json();
-      const count = Array.isArray(d) ? d.length : (d.total || d.count || '—');
+      const count = Array.isArray(d) ? d.length
+        : Array.isArray(d.data) ? d.data.length
+        : (d.total ?? d.count ?? '—');
       const el = document.getElementById(id);
       if (el) el.textContent = count;
     } catch (err) {

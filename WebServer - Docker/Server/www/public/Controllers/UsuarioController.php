@@ -184,10 +184,23 @@ $data = $this->body();
         }
 
         // Valida regras de governança e hierarquia conforme o perfil autenticado no JWT
-        $payload = $this->getAuthPayload(false);
+        $payload = $this->getAuthPayload(true);
         if ($payload !== null) {
-            $requesterRole = $payload->nivel_acesso ?? '';
             $requesterId   = (int) $payload->sub;
+            $requester = $this->model->find($requesterId);
+            if (!$requester) {
+                $this->error('Usuário autenticado não encontrado.', 401);
+            }
+            $requesterRole = $requester['nivel_acesso'];
+
+            // A permissão vale também na edição do próprio perfil e usa o cadastro atual.
+            if ($requesterRole !== 'admin' && array_key_exists('nivel_acesso', $data)) {
+                if ($data['nivel_acesso'] !== $usuarioAtual['nivel_acesso']) {
+                    $this->error('Somente administradores podem alterar o nível de acesso.', 403);
+                }
+                // Formulários podem reenviar o nível atual, mas ele não é gravado.
+                unset($data['nivel_acesso']);
+            }
 
             // Operadores só podem editar o próprio perfil e não podem alterar Cargo / Função
             if ($requesterRole === 'operador') {
@@ -206,10 +219,6 @@ $data = $this->body();
                     unset($data['cargo_funcao']);
                 }
 
-                if (isset($data['nivel_acesso']) && $data['nivel_acesso'] !== $usuarioAtual['nivel_acesso']) {
-                    $this->error('Operadores não têm permissão para alterar o nível de acesso.', 403);
-                }
-
                 unset($data['nivel_acesso'], $data['empresa_id']);
             }
 
@@ -219,9 +228,6 @@ $data = $this->body();
 
                 if (!$gerente || (int) $usuarioAtual['empresa_id'] !== (int) $gerente['empresa_id'] || $usuarioAtual['nivel_acesso'] === 'admin') {
                     $this->error('Você só tem permissão para editar colaboradores da sua própria empresa.', 403);
-                }
-                if (isset($data['nivel_acesso']) && $data['nivel_acesso'] === 'admin') {
-                    $this->error('Gerentes não podem atribuir nível de acesso admin.', 403);
                 }
             }
         }
@@ -235,6 +241,11 @@ $data = $this->body();
             $data['empresa_cnpj'],
             $data['empresa_codigo_acesso']
         );
+        // Impede que nomes de campos recebidos alterem a estrutura do UPDATE.
+        $data = array_intersect_key($data, array_flip([
+            'nome', 'email', 'telefone', 'cargo_funcao', 'senha',
+            'nivel_acesso', 'empresa_id',
+        ]));
 
         // Tratamento e higienização dos novos campos de dados pessoais
         if (array_key_exists('telefone', $data)) {
@@ -250,7 +261,7 @@ $data = $this->body();
         }
         
         // Validação do Nível de Acesso
-        if (isset($data['nivel_acesso'])) {
+        if (array_key_exists('nivel_acesso', $data)) {
             $niveisValidos = ['operador', 'gerente', 'admin'];
             if (!in_array($data['nivel_acesso'], $niveisValidos, true)) {
                 $this->error('Nível de acesso inválido. Escolha entre: operador, gerente ou admin.', 422);
@@ -267,6 +278,12 @@ $data = $this->body();
             unset($data['senha']);
         }
  
+        if (!$data) {
+            unset($usuarioAtual['senha_hash']);
+            $this->success($usuarioAtual, 'Dados mantidos');
+            return;
+        }
+
         if ($this->model->update($userId, $data)) {
             $usuarioAtualizado = $this->model->find($userId);
             if ($usuarioAtualizado) {
